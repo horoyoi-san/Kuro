@@ -41,13 +41,13 @@ CHANNELS = [
 
 URLS = [
     (
-        "https://prod-volcdn-gamestarter.kurogame.xyz/"
+        "https://prod-cn-alicdn-gamestarter.kurogame.com/"
         "launcher/app/10003_oLNgHF1CESo51DGHN2odtp40e3oI1HfZ/"
         "index.json",
         "鸣潮 Launcher",
     ),
     (
-        "https://prod-volcdn-gamestarter.kurogame.xyz/"
+        "https://prod-cn-alicdn-gamestarter.kurogame.com/"
         "launcher/game/10003_oLNgHF1CESo51DGHN2odtp40e3oI1HfZ/"
         "G152/official/index.json",
         "鸣潮 Game",
@@ -194,7 +194,7 @@ def get_background_image(data):
             return None
 
         manifest_url = (
-            "https://prod-volcdn-gamestarter.kurogame.xyz/"
+            "https://prod-cn-alicdn-gamestarter.kurogame.com/"
             "launcher/game/10003_oLNgHF1CESo51DGHN2odtp40e3oI1HfZ/"
             f"G152/official/background/{bg_id}/zh-Hans.json"
         )
