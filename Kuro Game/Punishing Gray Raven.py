@@ -452,7 +452,7 @@ async def main():
 
 	urls = [
 		(
-			"https://prod-alicdn-gamestarter.kurogame.com/launcher/app/50004_P7xcUZnEr1AXIGON25E6KjpOgTlVrg6e/index.json",
+			"https://prod-alicdn-gamestarter.kurogame.com/launcher/launcher/50015_LWdk9D2Ep9mpJmqBZZkcPBU2YNraEWBQ/G143/index.json",
 			"Punishing Gray Raven Launcher",
 		),
 		(
