@@ -394,7 +394,7 @@ def build_embeds(data, title, background_image=None):
 
 		resources_file = predownload.get("resources", "N/A")
 
-		cdn_list = default.get("cdnList", [])
+		cdn_list = (default or {}).get("cdnList") or data.get("cdnList") or []
 
 		patch_lines = []
 
