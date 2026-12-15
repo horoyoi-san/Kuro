@@ -292,7 +292,161 @@ async def send_discord(channel_id, embeds):
 # =========================================================
 
 
+def join_cdn_url(cdn_base, path):
+
+	if not path:
+		return ""
+
+	if str(path).startswith(("http://", "https://")):
+		return str(path)
+
+	if not cdn_base:
+		return str(path)
+
+	return cdn_base.rstrip("/") + "/" + str(path).lstrip("/")
+
+
+def build_resource_pack_embeds(
+	data, title, background_image=None, color=0x0000ff, cdn_data=None, include_md5=False
+):
+
+	packs = data.get("resourcePacks") or {}
+	bundles = data.get("bundles") or {}
+
+	if not isinstance(packs, dict) or not packs:
+		return split_text_to_embeds(
+			title, "ไม่พบ resourcePacks ใน Game Index JSON", image_url=background_image
+		)
+
+	if not isinstance(bundles, dict) or not bundles:
+		bundles = {"default": {"resourcePacks": list(packs)}}
+
+	cdn_source = cdn_data or data
+	cdn_list = cdn_source.get("cdnList") or data.get("cdnList") or []
+	cdn_base = next(
+		(
+			str(item["url"]).rstrip("/")
+			for item in cdn_list
+			if isinstance(item, dict) and item.get("url")
+		),
+		"",
+	)
+
+	blocks = []
+
+	for bundle_name, bundle in bundles.items():
+
+		if not isinstance(bundle, dict):
+			continue
+
+		selected_names = bundle.get("resourcePacks") or []
+		selected_packs = [
+			(name, packs[name])
+			for name in selected_names
+			if name in packs and isinstance(packs[name], dict)
+		]
+
+		if not selected_packs:
+			continue
+
+		version = next(
+			(pack.get("version") for _, pack in selected_packs if pack.get("version")),
+			"No version",
+		)
+		total_size = sum(int(pack.get("size") or 0) for _, pack in selected_packs)
+
+		index_lines = []
+		resource_lines = []
+		md5_lines = []
+		patch_lines = []
+
+		for name, pack in selected_packs:
+
+			index_file = pack.get("indexFile")
+			base_url = pack.get("baseUrl")
+			md5 = pack.get("indexFileMd5")
+
+			if index_file:
+				index_lines.append(
+					f"**{name.upper()}**\n{join_cdn_url(cdn_base, index_file)}"
+				)
+
+			if base_url:
+				resource_lines.append(
+					f"**{name.upper()}**\n{join_cdn_url(cdn_base, base_url)}"
+				)
+
+			if md5:
+				md5_lines.append(f"**{name.upper()}** `{md5}`")
+
+			for patch in pack.get("patchConfig") or []:
+				if not isinstance(patch, dict) or not patch.get("indexFile"):
+					continue
+
+				patch_lines.append(
+					f"**{patch.get('version', 'Unknown')} — {name.upper()}**\n"
+					f"{join_cdn_url(cdn_base, patch['indexFile'])}"
+				)
+
+		sections = [
+			f"## Bundle `{bundle_name}`",
+			f"## Version `{version}`",
+			f"## Size `{format_size(total_size)}`",
+		]
+
+		if include_md5:
+			sections.append("## MD5\n" + ("\n".join(md5_lines) or "N/A"))
+
+		sections.extend(
+			[
+				"## IndexFile\n" + ("\n".join(index_lines) or "N/A"),
+				"## Resources\n" + ("\n".join(resource_lines) or "N/A"),
+			]
+		)
+
+		blocks += split_text_to_embeds(
+			f"{title} — {bundle_name}",
+			"\n\n".join(sections),
+			color=color,
+			image_url=background_image,
+		)
+
+		if patch_lines:
+			blocks += split_text_to_embeds(
+				f"{title} — {bundle_name} Hdiff",
+				"\n\n".join(patch_lines),
+				color=color,
+				image_url=background_image,
+			)
+
+	if not blocks:
+		return split_text_to_embeds(
+			title, "ไม่พบ Resource Pack ใน Bundle", image_url=background_image
+		)
+
+	return blocks
+
+
 def build_embeds(data, title, background_image=None):
+
+	if isinstance(data.get("resourcePacks"), dict):
+
+		blocks = build_resource_pack_embeds(
+			data, title, background_image, color=0x0000ff
+		)
+		predownload = data.get("predownload")
+
+		if isinstance(predownload, dict) and predownload:
+			blocks += build_resource_pack_embeds(
+				predownload,
+				title + " — Predownload",
+				background_image,
+				color=0xff0000,
+				cdn_data=data,
+				include_md5=True,
+			)
+
+		return blocks
 
 	blocks = []
 
