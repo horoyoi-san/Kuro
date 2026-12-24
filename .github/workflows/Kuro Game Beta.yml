@@ -52,6 +52,7 @@ jobs:
         run: |
           python "Kuro Game/Wuthering Waves BETA.py"
           python "Kuro Game/鸣潮 BETA.py"
+          python "Kuro Game/库洛游戏 BETA.py"
 
       # =====================================================
       # Commit Logs
