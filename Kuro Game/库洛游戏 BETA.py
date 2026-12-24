@@ -417,11 +417,11 @@ async def main():
 
     urls = [
         (
-            "https://prod-tencentcdn-gamestarter.kurogame.com/launcher/launcher/10017_MTG3adOTV4GCWEgEwQMUeOLo1o4OVPXZ/G290/index.json",
+            "https://prod-cn-alicdn-gamestarter.kurogame.com/launcher/launcher/10017_MTG3adOTV4GCWEgEwQMUeOLo1o4OVPXZ/G290/index.json",
             "库洛游戏 BETA-Launcher",
         ),
         (
-            "https://prod-tencentcdn-gamestarter.kurogame.com/launcher/game/G290/10017_MTG3adOTV4GCWEgEwQMUeOLo1o4OVPXZ/index.json",
+            "https://prod-cn-alicdn-gamestarter.kurogame.com/launcher/game/G290/10017_MTG3adOTV4GCWEgEwQMUeOLo1o4OVPXZ/index.json",
             "库洛游戏 BETA-Game",
         ),
     ]
